@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10b981">
+    <meta name="description" content="Mobile Earning Dashboard App">
+    <title>EarnHub - Earning Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%2310b981' width='192' height='192'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='white' text-anchor='middle' dy='.3em'>₹</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%2310b981' width='192' height='192'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='white' text-anchor='middle' dy='.3em'>₹</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #d1fae5;
+            --secondary: #f59e0b;
+            --bg: #f3f4f6;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Container */
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+        }
+
+        /* Screen visibility */
+        .screen {
+            display: none;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* LOGIN SCREEN */
+        #loginScreen {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        .login-container {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: var(--surface);
+            color: var(--text);
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        input::placeholder {
+            color: var(--text-light);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .info-text {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        /* DASHBOARD SCREEN */
+        #dashboardScreen {
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary-light) 0%, #a7f3d0 100%);
+            border-left: 4px solid var(--primary);
+        }
+
+        .welcome-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        .welcome-subtext {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .balance-card {
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .balance-amount {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .balance-hint {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .earn-button {
+            background: linear-gradient(135deg, var(--secondary) 0%, #d97706 100%);
+            color: white;
+            padding: 18px 20px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            width: 100%;
+        }
+
+        .earn-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .earn-button:active {
+            transform: scale(0.98);
+        }
+
+        .reward-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--secondary);
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -150%) scale(1.5);
+            }
+        }
+
+        .referral-code {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-left: 4px solid #0ea5e9;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .referral-label {
+            font-size: 13px;
+            color: #0369a1;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .referral-code-box {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .code {
+            flex: 1;
+            background: white;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Monaco', 'Courier New', monospace;
+            letter-spacing: 2px;
+            border: 2px solid #0ea5e9;
+        }
+
+        .copy-btn {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: #0284c7;
+            transform: translateY(-2px);
+        }
+
+        .message-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--warning);
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #92400e;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border-left: 4px solid var(--success);
+            color: #166534;
+        }
+
+        /* AI CHAT BAR */
+        .chat-bar {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 14px !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+            background: #fafafa !important;
+        }
+
+        .chat-send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .chat-send-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            .balance-amount {
+                font-size: 36px;
+            }
+
+            .header {
+                padding: 16px;
+            }
+
+            .content {
+                padding: 16px;
+                gap: 16px;
+            }
+
+            .card {
+                padding: 16px;
+                border-radius: 12px;
+            }
+        }
+
+        /* Scrollbar styling */
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .content::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Loading state */
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LOGIN SCREEN -->
+        <div id="loginScreen" class="screen active">
+            <div class="login-container">
+                <div class="logo">
+                    <div class="logo-icon">💰</div>
+                    <h1>EarnHub</h1>
+                    <p>Start earning today</p>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            placeholder="Enter your username" 
+                            required 
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="referralInput">Referral Code (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="referralInput" 
+                            placeholder="Enter referral code if you have one" 
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        Login
+                    </button>
+                </form>
+
+                <div class="info-text">
+                    💡 Demo Mode: No backend required.<br>
+                    All data stored locally on your device.
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD SCREEN -->
+        <div id="dashboardScreen" class="screen">
+            <div class="header">
+                <div class="header-title">🏠 Dashboard</div>
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+
+            <div class="content">
+                <div class="card welcome-card">
+                    <div class="welcome-text" id="welcomeText">Welcome, User</div>
+                    <div class="welcome-subtext">Keep earning rewards every day!</div>
+                </div>
+
+                <div class="card balance-card">
+                    <div class="balance-label">Total Balance</div>
+                    <div class="balance-amount" id="balanceAmount">₹0</div>
+                    <div class="balance-hint">Available for withdrawal</div>
+                </div>
+
+                <div>
+                    <div class="section-title">💎 Earn Rewards</div>
+                    <button class="earn-button" onclick="earnReward()">
+                        Earn ₹10 Now
+                    </button>
+                </div>
+
+                <div>
+                    <div class="section-title">🔗 Referral Code</div>
+                    <div class="referral-code">
+                        <div class="referral-label">Your Unique Referral Code</div>
+                        <div class="referral-code-box">
+                            <div class="code" id="referralCodeDisplay">REF0000</div>
+                            <button class="copy-btn" onclick="copyReferralCode()">Copy</button>
+                        </div>
+                    </div>
+                    <div id="messageBox"></div>
+                </div>
+            </div>
+
+            <div class="chat-bar">
+                <input 
+                    type="text" 
+                    class="chat-input" 
+                    placeholder="Ask anything or type @ add context"
+                    readonly
+                >
+                <button class="chat-send-btn" title="Coming soon">✨</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize app
+        class EarnApp {
+            constructor() {
+                this.username = null;
+                this.balance = 0;
+                this.referralCode = null;
+                this.referralApplied = false;
+                this.init();
+            }
+
+            init() {
+                this.loadFromStorage();
+                this.checkAuthStatus();
+            }
+
+            loadFromStorage() {
+                const saved = localStorage.getItem('earnapp_user');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.username = data.username;
+                    this.balance = data.balance;
+                    this.referralCode = data.referralCode;
+                    this.referralApplied = data.referralApplied || false;
+                }
+            }
+
+            saveToStorage() {
+                const data = {
+                    username: this.username,
+                    balance: this.balance,
+                    referralCode: this.referralCode,
+                    referralApplied: this.referralApplied
+                };
+                localStorage.setItem('earnapp_user', JSON.stringify(data));
+            }
+
+            checkAuthStatus() {
+                if (this.username) {
+                    this.showDashboard();
+                } else {
+                    this.showLogin();
+                }
+            }
+
+            generateReferralCode() {
+                const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+                return `REF${random}`;
+            }
+
+            login(username, referralCodeInput) {
+                this.username = username;
+                this.referralCode = this.generateReferralCode();
+                
+                if (referralCodeInput && referralCodeInput.trim()) {
+                    this.referralApplied = true;
+                }
+
+                this.saveToStorage();
+                this.showDashboard();
+            }
+
+            logout() {
+                this.username = null;
+                this.balance = 0;
+                this.referralCode = null;
+                this.referralApplied = false;
+                localStorage.removeItem('earnapp_user');
+                this.showLogin();
+            }
+
+            earnReward() {
+                this.balance += 10;
+                this.saveToStorage();
+                this.updateBalance();
+                this.showRewardAnimation();
+            }
+
+            updateBalance() {
+                const balanceEl = document.getElementById('balanceAmount');
+                balanceEl.textContent = `₹${this.balance}`;
+            }
+
+            showRewardAnimation() {
+                const animation = document.createElement('div');
+                animation.className = 'reward-animation';
+                animation.textContent = '+₹10';
+                document.body.appendChild(animation);
+                setTimeout(() => animation.remove(), 1000);
+            }
+
+            showDashboard() {
+                document.getElementById('loginScreen').classList.remove('active');
+                document.getElementById('dashboardScreen').classList.add('active');
+                this.updateDashboard();
+            }
+
+            showLogin() {
+                document.getElementById('dashboardScreen').classList.remove('active');
+                document.getElementById('loginScreen').classList.add('active');
+                document.getElementById('loginForm').reset();
+            }
+
+            updateDashboard() {
+                document.getElementById('welcomeText').textContent = `Welcome, ${this.username}`;
+                document.getElementById('balanceAmount').textContent = `₹${this.balance}`;
+                document.getElementById('referralCodeDisplay').textContent = this.referralCode;
+
+                const messageBox = document.getElementById('messageBox');
+                messageBox.innerHTML = '';
+
+                if (this.referralApplied) {
+                    const msg = document.createElement('div');
+                    msg.className = 'message-box success-message';
+                    msg.textContent = '✅ Referral applied successfully! Share your code with friends.';
+                    messageBox.appendChild(msg);
+                }
+            }
+        }
+
+        // Global app instance
+        const app = new EarnApp();
+
+        // Event handlers
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const referralCode = document.getElementById('referralInput').value.trim();
+
+            if (!username) {
+                alert('Please enter a username');
+                return;
+            }
+
+            app.login(username, referralCode);
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                app.logout();
+            }
+        }
+
+        function earnReward() {
+            app.earnReward();
+        }
+
+        function copyReferralCode() {
+            const code = document.getElementById('referralCodeDisplay').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            }).catch(() => {
+                alert('Failed to copy code');
+            });
+        }
+
+        // Prevent going back to login on page refresh
+        window.addEventListener('beforeunload', () => {
+            app.saveToStorage();
+        });
+
+        // Service Worker registration for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {
+                // Service worker registration failed, app still works
+            });
+        }
+    </script>
+</body>
+</html>
